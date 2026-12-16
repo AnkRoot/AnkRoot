@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/ankroot-lab-banner.svg" alt="AnkRoot — visual software lab: desktop, browser, and AI workflows" width="100%" />
+  <img src="assets/ankroot-lab-banner.svg" alt="AnkRoot — visual software lab: desktop and browser tools" width="100%" />
 </p>
 
 <h1 align="center">AnkRoot</h1>
@@ -19,10 +19,7 @@
 | Project | What it does | Built with |
 | --- | --- | --- |
 | **[Glosslet](https://github.com/AnkRoot/Glosslet)** | A low-distraction desktop translator: look up selected text only when you trigger it. | Rust · Desktop |
-| **[Augment-BYOK](https://github.com/AnkRoot/Augment-BYOK)** | Routes selected Augment LLM endpoints to your own model providers, with streaming and tool-use support. | JavaScript · VS Code |
-| **[Augment-BYOK-Proxy](https://github.com/AnkRoot/Augment-BYOK-Proxy)** | A Rust proxy that translates provider protocols and streams responses in Augment’s expected format. | Rust · LLM tooling |
 | **[Tampermonkey](https://github.com/AnkRoot/Tampermonkey)** | A collection of browser scripts for Bilibili, Discourse, GitHub, and everyday utilities. | JavaScript · Browser |
-| **[HyprGlaze Bar](https://github.com/AnkRoot/hyprglaze-bar)** | A Windows status bar inspired by Hyprland, built around GlazeWM and Zebar. | TypeScript · React |
 
 ## How I build
 
