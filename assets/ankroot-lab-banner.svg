@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">AnkRoot visual lab</title>
+  <desc id="desc">A dark visual banner for AnkRoot, showing a software lab focused on desktop tools, browser automation and AI workflows.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.55" stop-color="#111a32"/>
+      <stop offset="1" stop-color="#1d1234"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#61dafb"/>
+      <stop offset="0.52" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#61dafb" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#9aa9d6" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" rx="28" fill="url(#background)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#grid)"/>
+  <circle cx="1000" cy="38" r="230" fill="url(#orb)"/>
+  <circle cx="1060" cy="34" r="106" fill="none" stroke="#61dafb" stroke-opacity="0.22" stroke-width="1"/>
+  <circle cx="1060" cy="34" r="142" fill="none" stroke="#a78bfa" stroke-opacity="0.18" stroke-width="1"/>
+  <path d="M 770 302 C 900 218, 982 262, 1150 128" fill="none" stroke="url(#accent)" stroke-opacity="0.72" stroke-width="2"/>
+  <path d="M 774 316 C 910 232, 1000 276, 1168 144" fill="none" stroke="url(#accent)" stroke-opacity="0.22" stroke-width="1"/>
+
+  <g transform="translate(76 72)">
+    <rect x="0" y="0" width="58" height="58" rx="16" fill="#121b36" stroke="#61dafb" stroke-opacity="0.6"/>
+    <path d="M 17 19 L 30 29 L 17 39 M 37 39 L 45 39" fill="none" stroke="#e7f6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  </g>
+
+  <text x="76" y="180" fill="#f8fbff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="62" font-weight="700" letter-spacing="2">ANKROOT</text>
+  <rect x="78" y="204" width="170" height="4" rx="2" fill="url(#accent)" filter="url(#glow)"/>
+  <text x="78" y="252" fill="#bfcae8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" letter-spacing="3">VISUAL SOFTWARE LAB</text>
+  <text x="78" y="294" fill="#8f9dc5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="1">DESKTOP  ·  BROWSER  ·  AI WORKFLOWS</text>
+
+  <g transform="translate(850 212)">
+    <rect x="0" y="0" width="248" height="88" rx="14" fill="#0d1428" fill-opacity="0.86" stroke="#7183ba" stroke-opacity="0.45"/>
+    <circle cx="24" cy="25" r="5" fill="#61dafb"/>
+    <circle cx="42" cy="25" r="5" fill="#a78bfa"/>
+    <circle cx="60" cy="25" r="5" fill="#f472b6"/>
+    <path d="M 24 57 H 96 M 24 68 H 156" stroke="#7183ba" stroke-opacity="0.72" stroke-linecap="round" stroke-width="4"/>
+    <path d="M 172 54 L 186 68 L 218 36" fill="none" stroke="#61dafb" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  </g>
+</svg>
