@@ -1,0 +1,47 @@
+---
+import type { WorkEntry } from '../core/content-contracts';
+import { formatDate } from '../lib/content-formatters';
+import { buildWorkImageSrcSet } from '../lib/work-images';
+
+interface Props {
+  items: readonly WorkEntry[];
+}
+
+const { items } = Astro.props as Props;
+---
+
+<ul class="works-grid" aria-label="作品列表">
+  {items.map((item, index) => {
+    const { cover, medium, date, title, abstract } = item.data;
+    const isPriorityImage = index === 0 && Boolean(cover);
+    const srcSet = cover ? buildWorkImageSrcSet(cover) : undefined;
+
+    return (
+      <li class="works-grid__item">
+        <a class="work-card-link" href={`/works/${item.slug}/`}>
+          <article class="work-card">
+            {cover ? (
+              <img
+                class="work-card__cover"
+                src={cover.src}
+                srcset={srcSet}
+                sizes="(max-width: 44rem) calc(100vw - 1rem), (max-width: 80rem) 50vw, 33vw"
+                alt={cover.alt}
+                width={cover.width}
+                height={cover.height}
+                loading={isPriorityImage ? 'eager' : 'lazy'}
+                fetchpriority={isPriorityImage ? 'high' : undefined}
+                decoding="async"
+              />
+            ) : (
+              <div class="work-card__placeholder" aria-hidden="true"><span>{medium}</span></div>
+            )}
+            <h2 class="work-card__title">{title}</h2>
+            <p class="work-card__abstract">{abstract}</p>
+            <p class="work-card__meta"><span>{medium}</span><time datetime={date.toISOString()}>{formatDate(date)}</time></p>
+          </article>
+        </a>
+      </li>
+    );
+  })}
+</ul>

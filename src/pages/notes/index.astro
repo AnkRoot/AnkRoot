@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import EntryStream from '../../components/EntryStream.astro';
+import { getSiteContent } from '../../site-content';
+
+const content = await getSiteContent();
+const noteItems = content.noteItems;
+---
+
+<BaseLayout title="笔记 | 010314.xyz" description="命令、配置和排查过程。" activeNav="notes">
+  <IndexSection title="笔记" meta={`${noteItems.length} 条`} headingLevel={1}>
+    <EntryStream items={noteItems} variant="content-index" emptyText="还没有笔记" />
+  </IndexSection>
+</BaseLayout>

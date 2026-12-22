@@ -1,0 +1,78 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TagList from '../components/TagList.astro';
+import ActivityTime from '../components/ActivityTime.astro';
+import type { CategoryReference } from '../core/content-contracts';
+import { SITE_NAME } from '../lib/site-config';
+import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  activeNav: 'blog' | 'notes';
+  category: CategoryReference;
+  date: Date;
+  updated?: Date;
+  tags: string[];
+}
+
+const {
+  title,
+  description,
+  activeNav,
+  category,
+  date,
+  updated,
+  tags,
+} = Astro.props as Props;
+
+const sectionLabels: Record<Props['activeNav'], string> = {
+  notes: '笔记',
+  blog: '文章',
+};
+const entryPath = Astro.url.pathname;
+const jsonLd = [
+  buildBlogPostingJsonLd({
+    title,
+    description,
+    path: entryPath,
+    date,
+    updated,
+    tags,
+    categoryLabel: category.label,
+  }),
+  buildBreadcrumbJsonLd([
+    { name: '首页', path: '/' },
+    { name: sectionLabels[activeNav], path: `/${activeNav}/` },
+    { name: title, path: entryPath },
+  ]),
+];
+
+---
+
+<BaseLayout
+  title={`${title} | ${SITE_NAME}`}
+  description={description}
+  activeNav={activeNav}
+  ogType="article"
+  publishedTime={date}
+  modifiedTime={updated}
+  jsonLd={jsonLd}
+>
+  <div class="entry-layout">
+    <section class="entry-main">
+      <header class="entry-intro">
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </header>
+      <div class="entry-meta-strip" aria-label="条目元信息">
+        <ActivityTime value={{ date, updated }} labels={{ published: '发布时间：', updated: '最近更新：' }} className="meta-chip" />
+        <a class="meta-chip" href={`/categories/${category.slug}/`}>分类：{category.label}</a>
+        <TagList tags={tags} limit={8} />
+      </div>
+      <article class="prose">
+        <slot />
+      </article>
+    </section>
+  </div>
+</BaseLayout>

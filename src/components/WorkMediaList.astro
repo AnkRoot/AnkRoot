@@ -1,0 +1,57 @@
+---
+import type { WorkEntry } from '../core/content-contracts';
+import { buildWorkImageSrcSet } from '../lib/work-images';
+
+interface Props {
+  items: WorkEntry['data']['media'];
+}
+
+const { items } = Astro.props as Props;
+---
+
+{items.length > 0 && (
+  <ul class="work-media-list" aria-label="作品媒体内容">
+    {items.map((item) => (
+      <li>
+        <figure class={`work-media work-media--${item.type}`}>
+          {item.type === 'image' && (
+            <img
+              src={item.src}
+              srcset={buildWorkImageSrcSet(item)}
+              sizes="(max-width: 56rem) 100vw, 50vw"
+              alt={item.alt}
+              width={item.width}
+              height={item.height}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          {item.type === 'video' && (
+            <video controls preload="none" width={item.width} height={item.height} poster={item.poster}>
+              <source src={item.src} />
+              {item.captions && (
+                <track
+                  kind="captions"
+                  src={item.captions.src}
+                  srclang={item.captions.language}
+                  label={item.captions.label}
+                />
+              )}
+              当前浏览器无法播放此视频。
+            </video>
+          )}
+          {item.type === 'audio' && (
+            <div class="work-media__audio">
+              <p>{item.title}</p>
+              <audio controls preload="none">
+                <source src={item.src} />
+                当前浏览器无法播放此音频。
+              </audio>
+            </div>
+          )}
+          {item.caption && <figcaption>{item.caption}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+)}

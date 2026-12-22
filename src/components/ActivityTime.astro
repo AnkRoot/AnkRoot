@@ -1,0 +1,33 @@
+---
+import { formatDate, hasBeenUpdated } from '../lib/content-formatters';
+import { getDisplayDate } from '../core/content-primitives';
+import type { Timestamped } from '../core/content-contracts';
+
+interface Props {
+  value: Timestamped;
+  labels?: {
+    published?: string;
+    updated?: string;
+  };
+  className?: string;
+}
+
+type DateLabels = NonNullable<Props['labels']>;
+const emptyLabels: DateLabels = {};
+
+const {
+  value,
+  labels = emptyLabels,
+  className = '',
+} = Astro.props as Props;
+
+const displayDate = getDisplayDate(value);
+const prefix = hasBeenUpdated(value)
+  ? labels.updated ?? '更新于 '
+  : labels.published ?? '发布于 ';
+---
+
+<span class={className || undefined}>
+  {prefix}
+  <time datetime={displayDate.toISOString()}>{formatDate(displayDate)}</time>
+</span>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_IDENTITY } from '../lib/site-config';
+---
+
+<BaseLayout title="404 | 010314.xyz" description="访问的页面不存在。" noindex>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="not-found__code" aria-hidden="true">404</p>
+    <h1 id="not-found-title" class="not-found__title">页面不存在或已被移除</h1>
+    <p class="not-found__desc">你访问的地址没有对应内容，可能是链接已失效或拼写有误。</p>
+    <nav class="not-found__nav" aria-label="返回站点">
+      <a class="not-found__home" href="/">返回首页</a>
+      <span class="not-found__nav-sep" aria-hidden="true">·</span>
+      <a href="/notes/">~/notes</a>
+      <span class="not-found__nav-sep" aria-hidden="true">·</span>
+      <a href="/blog/">~/blog</a>
+      <span class="not-found__nav-sep" aria-hidden="true">·</span>
+      <a href="/links/">~/links</a>
+      <span class="not-found__nav-sep" aria-hidden="true">·</span>
+      <a href="/works/">~/works</a>
+    </nav>
+    <p class="not-found__egg" aria-hidden="true">
+      <span class="not-found__egg-line">{SITE_IDENTITY}:~$ open 这个页面</span>
+      <span class="not-found__egg-line">bash: 命令未找到 —— 页面也不存在 · exit code 1</span>
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import { getSiteContent } from '../../site-content';
+import { buildCategoryDirectory } from '../../features/categories';
+
+const content = await getSiteContent();
+const directories = buildCategoryDirectory(content.categories, content.activityItems);
+---
+
+<BaseLayout title="分类 | 010314.xyz" description="按分类查看笔记、链接和文章。" auxiliarySection="categories">
+  <IndexSection title="分类" meta={`${directories.length} 个分类`} headingLevel={1}>
+    {directories.length > 0 ? (
+      <div class="category-grid">
+        {directories.map(({ category, total, linkCount, noteCount, blogCount, latest }) => (
+          <a class="category-card" href={`/categories/${category.slug}/`}>
+            <strong>{category.data.title}</strong>
+            <p>{category.data.abstract}</p>
+            <div class="category-card__meta">共 {total} 条 · 链接 {linkCount} · 笔记 {noteCount} · 文章 {blogCount}</div>
+            {latest && <div class="category-card__latest">最近更新：{latest.title}</div>}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <EmptyState text="还没有分类" />
+    )}
+  </IndexSection>
+</BaseLayout>

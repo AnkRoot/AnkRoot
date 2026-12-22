@@ -1,0 +1,33 @@
+---
+interface Props {
+  title: string;
+  meta?: string;
+  headingLevel?: 1 | 2 | 3;
+  description?: string;
+}
+
+const {
+  title,
+  meta = '',
+  headingLevel,
+  description = '',
+} = Astro.props as Props;
+
+const HeadingTag = headingLevel ? (`h${headingLevel}` as 'h1' | 'h2' | 'h3') : undefined;
+---
+
+<section class="index-section">
+  <header class="index-section__header">
+    <div class="index-section__heading">
+      <span class="index-section__label" aria-hidden="true">INDEX /</span>
+      {HeadingTag ? (
+        <HeadingTag class="index-section__title">{title}</HeadingTag>
+      ) : (
+        <strong class="index-section__title">{title}</strong>
+      )}
+    </div>
+    {meta && <span class="index-section__meta">{meta}</span>}
+  </header>
+  {description && <p class="index-section__description">{description}</p>}
+  <slot />
+</section>

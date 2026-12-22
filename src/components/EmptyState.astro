@@ -1,0 +1,11 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props as Props;
+---
+
+<div class="empty-panel">
+  <p class="empty-state">{text}</p>
+</div>

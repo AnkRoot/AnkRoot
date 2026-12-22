@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import {
+  AUXILIARY_SECTION_LABELS,
+  PRIMARY_NAV_ITEMS,
+  SITE_IDENTITY,
+  SITE_NAME,
+  buildHeaderActions,
+  type AuxiliarySectionKey,
+  type PrimaryNavKey,
+} from '../lib/site-config';
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_URL,
+  OG_IMAGE_WIDTH,
+  serializeJsonLd,
+  type JsonLdObject,
+} from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  activeNav?: PrimaryNavKey;
+  auxiliarySection?: AuxiliarySectionKey;
+  /** social 卡片类型：普通页 website，文章页 article */
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  /** ogType 为 article 时输出 article:published_time / article:modified_time */
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  /** JSON-LD 结构化数据，单个对象或对象数组 */
+  jsonLd?: JsonLdObject | JsonLdObject[];
+  /** 404 等不希望被索引的页面 */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  activeNav,
+  auxiliarySection,
+  ogType = 'website',
+  ogImage = OG_IMAGE_URL,
+  ogImageWidth = OG_IMAGE_WIDTH,
+  ogImageHeight = OG_IMAGE_HEIGHT,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+  noindex = false,
+} = Astro.props as Props;
+
+const auxiliarySectionLabel = auxiliarySection
+  ? AUXILIARY_SECTION_LABELS[auxiliarySection]
+  : undefined;
+const headerActions = buildHeaderActions(auxiliarySection);
+const canonicalUrl = Astro.url.toString();
+const jsonLdPayloads = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#131313" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:alt" content={title} />
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {ogType === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/favicon-180.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
+    <script is:inline src="/site-header.js" defer></script>
+    {jsonLdPayloads.map((data) => (
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
+    ))}
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <nav class="site-header__inner" aria-label="主导航">
+        <a class="brand" href="/" aria-label={`返回首页，${SITE_IDENTITY}`}>
+          <img class="brand__mark" src="/favicon.svg" alt="" aria-hidden="true" width="28" height="28" />
+          <span class="brand__name">{SITE_IDENTITY}</span>
+        </a>
+        <div class="site-nav" aria-label="站点目录">
+          {PRIMARY_NAV_ITEMS.map((item) => (
+            <a href={item.href} class={item.key === activeNav ? 'is-active' : ''} aria-current={item.key === activeNav ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </div>
+        <div class="window-actions" aria-label="站点动作">
+          {auxiliarySectionLabel && <span class="window-actions__section">索引：{auxiliarySectionLabel}</span>}
+          {headerActions.map((item) => (
+            <a
+              href={item.href}
+              aria-label={item.ariaLabel}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+            >
+              {item.label}
+              {item.external && <span class="window-actions__external" aria-hidden="true">↗</span>}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="terminal-grid page-shell">
+      <slot />
+    </main>
+  </body>
+</html>

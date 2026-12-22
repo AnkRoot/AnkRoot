@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import EntryStream from '../../components/EntryStream.astro';
+import { getSiteContent } from '../../site-content';
+
+const content = await getSiteContent();
+const blogItems = content.blogItems;
+---
+
+<BaseLayout title="文章 | 010314.xyz" description="文章和较长的记录。" activeNav="blog">
+  <IndexSection title="文章" meta={`${blogItems.length} 篇`} headingLevel={1}>
+    <EntryStream items={blogItems} variant="content-index" emptyText="暂时还没有文章。" />
+  </IndexSection>
+</BaseLayout>

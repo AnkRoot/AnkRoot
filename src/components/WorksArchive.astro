@@ -1,0 +1,43 @@
+---
+import EmptyState from './EmptyState.astro';
+import WorkGrid from './WorkGrid.astro';
+import type { WorkEntry } from '../core/content-contracts';
+import type { WorkMediumGroup } from '../features/works';
+
+interface Props {
+  items: readonly WorkEntry[];
+  mediaGroups: readonly WorkMediumGroup[];
+  selectedMedium?: string;
+}
+
+const {
+  items,
+  mediaGroups,
+  selectedMedium,
+} = Astro.props as Props;
+---
+
+<div class="work-archive">
+  {mediaGroups.length > 0 && (
+    <nav class="work-medium-nav" aria-label="按创作媒介浏览">
+      <ul>
+        <li>
+          <a href="/works/" aria-current={!selectedMedium ? 'page' : undefined}>全部 <span>{mediaGroups.reduce((total, group) => total + group.items.length, 0)}</span></a>
+        </li>
+        {mediaGroups.map((group) => (
+          <li>
+            <a href={`/works/types/${group.slug}/`} aria-current={selectedMedium === group.slug ? 'page' : undefined}>
+              {group.label} <span>{group.items.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  {items.length > 0 ? (
+    <WorkGrid items={items} />
+  ) : (
+    <EmptyState text="作品清单正在整理中。" />
+  )}
+</div>

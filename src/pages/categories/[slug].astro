@@ -1,0 +1,26 @@
+---
+import { buildCategoryItemGroups } from '../../core/category-primitives';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import EntryStream from '../../components/EntryStream.astro';
+import { getSiteContent } from '../../site-content';
+
+export async function getStaticPaths() {
+  const content = await getSiteContent();
+  const pages = buildCategoryItemGroups(content.categories, content.activityItems);
+  return pages.map(({ category, items }) => ({
+    params: { slug: category.slug },
+    props: { category, items },
+  }));
+}
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+
+const { category, items } = Astro.props as Props;
+---
+
+<BaseLayout title={`${category.data.title} | 010314.xyz`} description={category.data.abstract} auxiliarySection="categories">
+  <IndexSection title={category.data.title} meta={`${items.length} 条记录`} headingLevel={1}>
+    <EntryStream items={items} variant="taxonomy" />
+  </IndexSection>
+</BaseLayout>

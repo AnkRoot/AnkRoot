@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import { getSiteContent } from '../../site-content';
+import { buildTagDirectory } from '../../features/tags';
+
+const content = await getSiteContent();
+const tags = buildTagDirectory(content.activityItems, content.works);
+---
+
+<BaseLayout title="标签 | 010314.xyz" description="按标签查看站内内容。" auxiliarySection="tags">
+  <IndexSection title="标签" meta={`${tags.length} 个标签`} headingLevel={1}>
+    {tags.length > 0 ? (
+      <div class="tag-cloud" aria-label="全部标签">
+        {tags.map((tag) => (
+          <a class="tag" href={`/tags/${tag.slug}/`}>
+            {tag.tag}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <EmptyState text="还没有标签" />
+    )}
+  </IndexSection>
+</BaseLayout>

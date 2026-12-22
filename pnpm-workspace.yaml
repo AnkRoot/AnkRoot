@@ -1,0 +1,5 @@
+# strictDepBuilds 默认拒绝依赖的构建脚本；
+# 显式批准 Astro 依赖树中需要构建脚本的包。
+allowBuilds:
+  esbuild: true
+  sharp: true

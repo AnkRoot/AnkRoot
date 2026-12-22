@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IndexSection from '../components/IndexSection.astro';
+import EntryStream from '../components/EntryStream.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { getSiteContent } from '../site-content';
+import { buildWebSiteJsonLd } from '../lib/seo';
+
+const content = await getSiteContent();
+const recentItems = content.activityItems.slice(0, 8);
+---
+
+<BaseLayout title="010314.xyz | 首页" description="010314.xyz 的内容首页：浏览创作作品与最近更新。" activeNav="home" jsonLd={buildWebSiteJsonLd()}>
+  <div class="home-shell">
+    {content.works.length > 0 && (
+      <section class="home-works">
+        <IndexSection title="近期作品" meta={`共 ${content.works.length} 件`} headingLevel={1}>
+          <WorkGrid items={content.works.slice(0, 6)} />
+          <a class="works-more" href="/works/">浏览全部作品 <span aria-hidden="true">→</span></a>
+        </IndexSection>
+      </section>
+    )}
+    <section>
+      <IndexSection title="最近更新" meta={`${recentItems.length} 条`} headingLevel={content.works.length > 0 ? 2 : 1}>
+        <EntryStream items={recentItems} variant="taxonomy" />
+      </IndexSection>
+    </section>
+  </div>
+</BaseLayout>

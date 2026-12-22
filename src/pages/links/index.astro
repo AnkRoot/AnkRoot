@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import EntryStream from '../../components/EntryStream.astro';
+import { getSiteContent } from '../../site-content';
+import { buildLinkIndexData } from '../../features/links';
+
+const content = await getSiteContent();
+const { pinned, groups } = buildLinkIndexData(content.categories, content.linkItems);
+---
+
+<BaseLayout title="快速链接 | 010314.xyz" description="常用服务和外部链接。" activeNav="links">
+  <h1 class="sr-only">快速链接</h1>
+
+  <div class="link-index">
+    {pinned.length > 0 && (
+      <IndexSection title="置顶链接" meta={`${pinned.length} 个置顶链接`} headingLevel={2}>
+        <EntryStream items={pinned} variant="link-directory" showAbstract={true} showTags={false} />
+      </IndexSection>
+    )}
+
+    {groups.length > 0 ? (
+      <div class="link-index__groups">
+        {groups.map((group) => (
+          <IndexSection
+            title={group.category.data.title}
+            meta={`${group.items.length} 个入口`}
+            headingLevel={2}
+            description={group.category.data.abstract}
+          >
+            <EntryStream items={group.items} variant="link-directory" showAbstract={true} showTags={true} />
+          </IndexSection>
+        ))}
+      </div>
+    ) : pinned.length === 0 ? (
+      <EmptyState text="还没有链接" />
+    ) : null}
+  </div>
+</BaseLayout>

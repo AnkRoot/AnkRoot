@@ -1,0 +1,102 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ActivityTime from '../components/ActivityTime.astro';
+import WorkMediaList from '../components/WorkMediaList.astro';
+import type { WorkEntry } from '../core/content-contracts';
+import { SITE_NAME } from '../lib/site-config';
+import { buildBreadcrumbJsonLd, buildCreativeWorkJsonLd } from '../lib/seo';
+import { slugifyTag } from '../lib/content-formatters';
+import { buildWorkImageSrcSet } from '../lib/work-images';
+
+interface Props {
+  entry: WorkEntry;
+}
+
+const { entry } = Astro.props as Props;
+const { Content } = await entry.render();
+const { title, abstract, medium, date, updated, tags, cover, media, url } = entry.data;
+const entryPath = Astro.url.pathname;
+const coverUrl = cover && Astro.site ? new URL(cover.src, Astro.site).toString() : undefined;
+const coverSrcSet = cover ? buildWorkImageSrcSet(cover) : undefined;
+const mediumSlug = slugifyTag(medium);
+const jsonLd = [
+  buildCreativeWorkJsonLd({
+    title,
+    description: abstract,
+    path: entryPath,
+    date,
+    updated,
+    medium,
+    tags,
+    image: coverUrl,
+  }),
+  buildBreadcrumbJsonLd([
+    { name: '首页', path: '/' },
+    { name: '作品', path: '/works/' },
+    { name: medium, path: `/works/types/${mediumSlug}/` },
+    { name: title, path: entryPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={`${title} | ${medium} | ${SITE_NAME}`}
+  description={abstract}
+  activeNav="works"
+  ogType="article"
+  ogImage={coverUrl}
+  ogImageWidth={cover?.width}
+  ogImageHeight={cover?.height}
+  publishedTime={date}
+  modifiedTime={updated}
+  jsonLd={jsonLd}
+>
+  <article class="work-detail">
+    <nav class="work-breadcrumbs" aria-label="面包屑导航">
+      <a href="/works/">全部作品</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/works/types/${mediumSlug}/`}>{medium}</a>
+    </nav>
+    <header class="work-detail__header">
+      <p class="work-detail__medium">{medium}</p>
+      <h1>{title}</h1>
+      <p class="work-detail__abstract">{abstract}</p>
+      <div class="work-detail__meta">
+        <ActivityTime value={{ date, updated }} labels={{ published: '创作时间：', updated: '最近更新：' }} className="meta-chip" />
+        {tags.length > 0 && (
+          <ul class="work-tag-list" aria-label="作品标签">
+            {tags.map((tag) => (
+              <li><a class="tag" href={`/tags/${slugifyTag(tag)}/`} aria-label={`查看标签 ${tag}`}>{tag}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </header>
+
+    {cover && (
+      <img
+        class="work-detail__cover"
+        src={cover.src}
+        srcset={coverSrcSet}
+        sizes="(max-width: 78rem) 100vw, 78rem"
+        alt={cover.alt}
+        width={cover.width}
+        height={cover.height}
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+
+    <div class="prose work-detail__prose">
+      <Content />
+    </div>
+
+    <WorkMediaList items={media} />
+
+    {url && (
+      <p class="work-detail__external">
+        <a href={url} target="_blank" rel="noopener noreferrer">查看相关链接 <span aria-hidden="true">↗</span></a>
+      </p>
+    )}
+  </article>
+</BaseLayout>

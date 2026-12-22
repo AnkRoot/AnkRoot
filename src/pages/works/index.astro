@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import WorksArchive from '../../components/WorksArchive.astro';
+import { buildWorkMediumGroups, loadVisibleWorks } from '../../features/works';
+
+const works = await loadVisibleWorks();
+const mediaGroups = buildWorkMediumGroups(works);
+const description = '作品目录。';
+---
+
+<BaseLayout title="作品 | 010314.xyz" description={description} activeNav="works">
+  <IndexSection title="作品" meta={`${works.length} 件作品`} headingLevel={1}>
+    <WorksArchive items={works} mediaGroups={mediaGroups} />
+  </IndexSection>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import { slugifyTag } from '../lib/content-formatters';
+
+interface Props {
+  tags?: string[];
+  limit?: number;
+}
+
+const {
+  tags = [],
+  limit = tags.length,
+} = Astro.props as Props;
+
+const visibleTags = tags.length <= limit ? tags : tags.slice(0, limit);
+const hiddenCount = Math.max(tags.length - visibleTags.length, 0);
+---
+
+{visibleTags.length > 0 && (
+  <div class="tag-list" aria-label="标签列表">
+    {visibleTags.map((tag) => (
+      <a class="tag" href={`/tags/${slugifyTag(tag)}/`} aria-label={`查看标签 ${tag}`}>
+        {tag}
+      </a>
+    ))}
+    {hiddenCount > 0 && <span class="tag">+{hiddenCount}</span>}
+  </div>
+)}

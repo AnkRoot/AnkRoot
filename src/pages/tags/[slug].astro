@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IndexSection from '../../components/IndexSection.astro';
+import EntryStream from '../../components/EntryStream.astro';
+import WorkGrid from '../../components/WorkGrid.astro';
+import { getSiteContent } from '../../site-content';
+import { buildTagPages } from '../../features/tags';
+
+export async function getStaticPaths() {
+  const content = await getSiteContent();
+  const pages = buildTagPages(content.activityItems, content.works);
+  return pages.map(({ tag, items, works }) => ({
+    params: { slug: tag.slug },
+    props: { tag, items, works },
+  }));
+}
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+
+const { tag, items, works } = Astro.props as Props;
+---
+
+<BaseLayout title={`${tag.tag} | 010314.xyz`} description={`标签：${tag.tag}`} auxiliarySection="tags">
+  <IndexSection title={tag.tag} meta={`${tag.count} 条匹配`} headingLevel={1}>
+    {items.length > 0 && <EntryStream items={items} variant="taxonomy" />}
+    {works.length > 0 && <WorkGrid items={works} />}
+  </IndexSection>
+</BaseLayout>

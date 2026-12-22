@@ -1,0 +1,104 @@
+---
+import type { ActivityItem } from '../core/content-contracts';
+import { formatKindLabel, formatStatusLabel } from '../lib/content-formatters';
+import ActivityTime from './ActivityTime.astro';
+import EmptyState from './EmptyState.astro';
+import TagList from './TagList.astro';
+
+type EntryStreamVariant = 'taxonomy' | 'content-index' | 'link-directory';
+
+type EntryStreamSettings = {
+  showKind: boolean;
+  showCategory: boolean;
+};
+
+interface Props {
+  items: readonly ActivityItem[];
+  variant: EntryStreamVariant;
+  emptyText?: string;
+  showTags?: boolean;
+  showAbstract?: boolean;
+}
+
+const variantDefaults: Record<EntryStreamVariant, EntryStreamSettings> = {
+  taxonomy: {
+    showKind: true,
+    showCategory: true,
+  },
+  'content-index': {
+    showKind: false,
+    showCategory: true,
+  },
+  'link-directory': {
+    showKind: false,
+    showCategory: false,
+  },
+};
+
+const emptyDateLabels = { published: '', updated: '' };
+
+const props = Astro.props as Props;
+const {
+  items,
+  variant,
+  emptyText = '暂无内容。',
+} = props;
+
+const defaults = variantDefaults[variant];
+const showKind = defaults.showKind;
+const showCategory = defaults.showCategory;
+const showTags = props.showTags ?? true;
+const showAbstract = props.showAbstract ?? true;
+---
+
+{items.length > 0 ? (
+  <ul class="stream-list stream-list--ledger" aria-label={variant === 'link-directory' ? '链接目录列表' : undefined}>
+    {items.map((item) => {
+      const isExternalLink = item.kind === 'link';
+      const linkStatus = isExternalLink ? item.status : undefined;
+
+      return (
+        <li class={`stream-entry stream-entry--ledger stream-entry--${item.kind}`}>
+          <div class="stream-entry__rail">
+            <ActivityTime
+              value={item}
+              labels={emptyDateLabels}
+              className="stream-entry__date"
+            />
+            {showKind && <span class={`stream-entry__kind kind--${item.kind}`}>{formatKindLabel(item.kind)}</span>}
+          </div>
+          <div class="stream-entry__body">
+            <div class="stream-entry__title-row">
+              <a
+                class="stream-entry__title"
+                href={item.href}
+                aria-label={isExternalLink ? `${item.title}（新窗口打开）` : undefined}
+                target={isExternalLink ? '_blank' : undefined}
+                rel={isExternalLink ? 'noopener noreferrer' : undefined}
+              >
+                {item.title}
+                {isExternalLink && <span class="stream-entry__external" aria-hidden="true">↗</span>}
+              </a>
+            </div>
+            {showAbstract && <p class="stream-entry__abstract">{item.abstract}</p>}
+            <div class="stream-entry__foot">
+              {(showCategory || linkStatus) && (
+                <div class="stream-entry__meta">
+                  {showCategory && (
+                    <a class="meta-chip" href={`/categories/${item.category.slug}/`} aria-label={`查看分类 ${item.category.label}`}>
+                      {item.category.label}
+                    </a>
+                  )}
+                  {linkStatus && <span class="status-chip">{formatStatusLabel(linkStatus)}</span>}
+                </div>
+              )}
+              {showTags && <TagList tags={item.tags} />}
+            </div>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+) : (
+  <EmptyState text={emptyText} />
+)}

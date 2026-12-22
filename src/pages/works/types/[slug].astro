@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IndexSection from '../../../components/IndexSection.astro';
+import WorksArchive from '../../../components/WorksArchive.astro';
+import { buildWorkMediumGroups, loadVisibleWorks } from '../../../features/works';
+
+export async function getStaticPaths() {
+  const works = await loadVisibleWorks();
+  const mediaGroups = buildWorkMediumGroups(works);
+
+  return mediaGroups.map((group) => ({
+    params: { slug: group.slug },
+    props: { group, mediaGroups },
+  }));
+}
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+const { group, mediaGroups } = Astro.props as Props;
+const description = `浏览 ${group.label} 作品`;
+---
+
+<BaseLayout title={`${group.label}作品 | 010314.xyz`} description={description} activeNav="works">
+  <IndexSection title={group.label} meta={`${group.items.length} 件作品`} description={description} headingLevel={1}>
+    <WorksArchive items={group.items} mediaGroups={mediaGroups} selectedMedium={group.slug} />
+  </IndexSection>
+</BaseLayout>
